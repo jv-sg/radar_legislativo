@@ -274678,5 +274678,15 @@
     "ano": 2026,
     "ementa": "Requer ao Senhor Ministro de Estado da Fazenda informações sobre a devolução dos valores de IBS e CBS recolhidos por meio do split payment nas compras realizadas pela internet e desfeitas pelo consumidor no exercício do direito de arrependimento.",
     "dataApresentacao": "2026-12-02T20:40"
+  },
+  {
+    "id": 2661740,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2661740",
+    "siglaTipo": "REQ",
+    "codTipo": 323,
+    "numero": 4611,
+    "ano": 2026,
+    "ementa": "REQUERIMENTO DE QUEBRA DE INTERSTÍCIO DA PEC 34/2024, QUE Inclui a primeira infância como beneficiária de direitos e garantias, no Texto Constitucional.",
+    "dataApresentacao": "2026-12-02T20:42"
   }
 ]
