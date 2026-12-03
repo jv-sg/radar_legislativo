@@ -54990,19 +54990,6 @@
     "aprovacao": 1
   },
   {
-    "id": "2261041-21",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2261041-21",
-    "data": "2025-07-14",
-    "dataHoraRegistro": "2025-07-14T23:07:46",
-    "siglaOrgao": "PLEN",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
-    "uriEvento": null,
-    "proposicaoObjeto": "PLP 223/2020",
-    "uriProposicaoObjeto": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2261041",
-    "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
-    "aprovacao": 1
-  },
-  {
     "id": "2318342-25",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2318342-25",
     "data": "2025-07-14",
@@ -55012,6 +54999,19 @@
     "uriEvento": null,
     "proposicaoObjeto": "PLP 31/2022",
     "uriProposicaoObjeto": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2318342",
+    "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
+    "aprovacao": 1
+  },
+  {
+    "id": "2261041-21",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2261041-21",
+    "data": "2025-07-14",
+    "dataHoraRegistro": "2025-07-14T23:07:46",
+    "siglaOrgao": "PLEN",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
+    "uriEvento": null,
+    "proposicaoObjeto": "PLP 223/2020",
+    "uriProposicaoObjeto": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2261041",
     "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
     "aprovacao": 1
   },
@@ -55029,19 +55029,6 @@
     "aprovacao": 1
   },
   {
-    "id": "2314426-36",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2314426-36",
-    "data": "2025-07-14",
-    "dataHoraRegistro": "2025-07-14T23:07:46",
-    "siglaOrgao": "PLEN",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
-    "aprovacao": 1
-  },
-  {
     "id": "2314496-23",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2314496-23",
     "data": "2025-07-14",
@@ -55051,6 +55038,19 @@
     "uriEvento": null,
     "proposicaoObjeto": "PLP 6/2022",
     "uriProposicaoObjeto": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2314496",
+    "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
+    "aprovacao": 1
+  },
+  {
+    "id": "2314426-36",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2314426-36",
+    "data": "2025-07-14",
+    "dataHoraRegistro": "2025-07-14T23:07:46",
+    "siglaOrgao": "PLEN",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
     "descricao": "Alteração do Regime de Tramitação desta proposição em virtude da alteração do regime do PLP 143/2020, por ter sido aprovado o REQ 3489/2024 que está apensado ao primeiro.",
     "aprovacao": 1
   },
@@ -137995,19 +137995,6 @@
     "aprovacao": 0
   },
   {
-    "id": "387231-86",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/387231-86",
-    "data": "2025-10-01",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CTRAB",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2015",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CTRAB (Voto em Separado), pelo Deputado Sanderson (PL/RS).",
-    "aprovacao": 0
-  },
-  {
     "id": "2053121-93",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2053121-93",
     "data": "2025-10-06",
@@ -138018,6 +138005,19 @@
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
     "descricao": "Apresentação do VTS n. 1 CTRAB (Voto em Separado), pelo Deputado Capitão Alden (PL/BA).",
+    "aprovacao": 0
+  },
+  {
+    "id": "387231-86",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/387231-86",
+    "data": "2025-10-01",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CTRAB",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2015",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CTRAB (Voto em Separado), pelo Deputado Sanderson (PL/RS).",
     "aprovacao": 0
   },
   {
@@ -138099,21 +138099,34 @@
     "aprovacao": 0
   },
   {
-    "id": "2330331-85",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2330331-85",
-    "data": "2025-10-27",
+    "id": "2474173-23",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2474173-23",
+    "data": "2025-10-08",
     "dataHoraRegistro": null,
     "siglaOrgao": "CAPADR",
     "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
     "uriEvento": null,
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelo Deputado João Daniel (PT/SE -Fdr PT-PCdoB-PV).",
+    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelas Deputada Célia Xakriabá (PSOL/MG -Fdr PSOL-REDE) e outros.",
     "aprovacao": 0
   },
   {
-    "id": "2160737-66",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2160737-66",
+    "id": "2485222-26",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2485222-26",
+    "data": "2025-10-14",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CAPADR",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelos Deputado Pedro Uczai (PT/SC -Fdr PT-PCdoB-PV) e outros.",
+    "aprovacao": 0
+  },
+  {
+    "id": "2494386-26",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2494386-26",
     "data": "2025-10-14",
     "dataHoraRegistro": null,
     "siglaOrgao": "CAPADR",
@@ -138138,6 +138151,19 @@
     "aprovacao": 0
   },
   {
+    "id": "2160737-66",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2160737-66",
+    "data": "2025-10-14",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CAPADR",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelo Deputado Bohn Gass (PT/RS -Fdr PT-PCdoB-PV).",
+    "aprovacao": 0
+  },
+  {
     "id": "2121416-88",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2121416-88",
     "data": "2025-10-21",
@@ -138151,47 +138177,21 @@
     "aprovacao": 0
   },
   {
-    "id": "2474173-23",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2474173-23",
-    "data": "2025-10-08",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CAPADR",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelas Deputada Célia Xakriabá (PSOL/MG -Fdr PSOL-REDE) e outros.",
-    "aprovacao": 0
-  },
-  {
-    "id": "2494386-26",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2494386-26",
-    "data": "2025-10-14",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CAPADR",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelo Deputado Bohn Gass (PT/RS -Fdr PT-PCdoB-PV).",
-    "aprovacao": 0
-  },
-  {
-    "id": "2485222-26",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2485222-26",
-    "data": "2025-10-14",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CAPADR",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelos Deputado Pedro Uczai (PT/SC -Fdr PT-PCdoB-PV) e outros.",
-    "aprovacao": 0
-  },
-  {
     "id": "2523711-23",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2523711-23",
+    "data": "2025-10-27",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CAPADR",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2001",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CAPADR (Voto em Separado), pelo Deputado João Daniel (PT/SE -Fdr PT-PCdoB-PV).",
+    "aprovacao": 0
+  },
+  {
+    "id": "2330331-85",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2330331-85",
     "data": "2025-10-27",
     "dataHoraRegistro": null,
     "siglaOrgao": "CAPADR",
@@ -138216,16 +138216,16 @@
     "aprovacao": 0
   },
   {
-    "id": "2485316-38",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2485316-38",
-    "data": "2025-10-07",
+    "id": "2503337-21",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2503337-21",
+    "data": "2025-10-14",
     "dataHoraRegistro": null,
-    "siglaOrgao": "CSPCCO",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/5503",
+    "siglaOrgao": "CMADS",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
     "uriEvento": null,
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CSPCCO (Voto em Separado), pelo Deputado Capitão Augusto (PL/SP).",
+    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Delegado Matheus Laiola (UNIÃO/PR).",
     "aprovacao": 0
   },
   {
@@ -138255,16 +138255,16 @@
     "aprovacao": 0
   },
   {
-    "id": "2503337-21",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2503337-21",
-    "data": "2025-10-14",
+    "id": "2485316-38",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2485316-38",
+    "data": "2025-10-07",
     "dataHoraRegistro": null,
-    "siglaOrgao": "CMADS",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
+    "siglaOrgao": "CSPCCO",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/5503",
     "uriEvento": null,
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Delegado Matheus Laiola (UNIÃO/PR).",
+    "descricao": "Apresentação do VTS n. 1 CSPCCO (Voto em Separado), pelo Deputado Capitão Augusto (PL/SP).",
     "aprovacao": 0
   },
   {
@@ -177099,32 +177099,6 @@
     "aprovacao": 0
   },
   {
-    "id": "2319339-52",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2319339-52",
-    "data": "2025-12-04",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CFT",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2010",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CFT (Voto em Separado), pela Deputada Laura Carneiro (PSD/RJ).",
-    "aprovacao": 0
-  },
-  {
-    "id": "2149718-79",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2149718-79",
-    "data": "2025-12-02",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CTRAB",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2015",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CTRAB (Voto em Separado), pelo Deputado Capitão Alden (PL/BA).",
-    "aprovacao": 0
-  },
-  {
     "id": "2525122-38",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2525122-38",
     "data": "2025-12-03",
@@ -177151,6 +177125,32 @@
     "aprovacao": 0
   },
   {
+    "id": "2319339-52",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2319339-52",
+    "data": "2025-12-04",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CFT",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2010",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CFT (Voto em Separado), pela Deputada Laura Carneiro (PSD/RJ).",
+    "aprovacao": 0
+  },
+  {
+    "id": "2149718-79",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2149718-79",
+    "data": "2025-12-02",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CTRAB",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2015",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CTRAB (Voto em Separado), pelo Deputado Capitão Alden (PL/BA).",
+    "aprovacao": 0
+  },
+  {
     "id": "2541472-21",
     "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2541472-21",
     "data": "2025-12-15",
@@ -177164,55 +177164,16 @@
     "aprovacao": 0
   },
   {
-    "id": "2301103-85",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2301103-85",
-    "data": "2025-12-08",
+    "id": "2441093-17",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2441093-17",
+    "data": "2025-12-09",
     "dataHoraRegistro": null,
-    "siglaOrgao": "CMADS",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
+    "siglaOrgao": "CVT",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2016",
     "uriEvento": null,
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
-    "aprovacao": 0
-  },
-  {
-    "id": "2508498-30",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2508498-30",
-    "data": "2025-12-01",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CMADS",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
-    "aprovacao": 0
-  },
-  {
-    "id": "2515639-23",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2515639-23",
-    "data": "2025-12-01",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CMADS",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Ivan Valente (PSOL/SP -Fdr PSOL-REDE).",
-    "aprovacao": 0
-  },
-  {
-    "id": "2510376-19",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2510376-19",
-    "data": "2025-12-16",
-    "dataHoraRegistro": null,
-    "siglaOrgao": "CMADS",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
-    "uriEvento": null,
-    "proposicaoObjeto": null,
-    "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
+    "descricao": "Apresentação do VTS n. 1 CVT (Voto em Separado), pelo Deputado Zé Trovão (PL/SC).",
     "aprovacao": 0
   },
   {
@@ -177242,16 +177203,55 @@
     "aprovacao": 0
   },
   {
-    "id": "2441093-17",
-    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2441093-17",
-    "data": "2025-12-09",
+    "id": "2508498-30",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2508498-30",
+    "data": "2025-12-01",
     "dataHoraRegistro": null,
-    "siglaOrgao": "CVT",
-    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2016",
+    "siglaOrgao": "CMADS",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
     "uriEvento": null,
     "proposicaoObjeto": null,
     "uriProposicaoObjeto": null,
-    "descricao": "Apresentação do VTS n. 1 CVT (Voto em Separado), pelo Deputado Zé Trovão (PL/SC).",
+    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
+    "aprovacao": 0
+  },
+  {
+    "id": "2510376-19",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2510376-19",
+    "data": "2025-12-16",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CMADS",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
+    "aprovacao": 0
+  },
+  {
+    "id": "2515639-23",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2515639-23",
+    "data": "2025-12-01",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CMADS",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Ivan Valente (PSOL/SP -Fdr PSOL-REDE).",
+    "aprovacao": 0
+  },
+  {
+    "id": "2301103-85",
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2301103-85",
+    "data": "2025-12-08",
+    "dataHoraRegistro": null,
+    "siglaOrgao": "CMADS",
+    "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/6174",
+    "uriEvento": null,
+    "proposicaoObjeto": null,
+    "uriProposicaoObjeto": null,
+    "descricao": "Apresentação do VTS n. 1 CMADS (Voto em Separado), pelo Deputado Junio Amaral (PL/MG).",
     "aprovacao": 0
   }
 ]
