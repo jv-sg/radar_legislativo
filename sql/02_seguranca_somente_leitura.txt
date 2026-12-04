@@ -1,0 +1,39 @@
+-- =====================================================================
+-- Radar Legislativo - 02. Segurança: acesso público somente leitura
+-- =====================================================================
+-- Rode DEPOIS do 01_criar_tabelas.
+--
+-- Por que este script existe:
+-- No Supabase, toda tabela do schema "public" fica exposta pela API REST
+-- do projeto, acessível com a chave "anon" (que é pública). Sem Row Level
+-- Security (RLS), qualquer pessoa com essa chave poderia inserir, alterar
+-- ou apagar dados.
+--
+-- O que ele faz:
+--   1. Liga o RLS em todas as tabelas.
+--   2. Cria uma política que permite apenas LEITURA (SELECT) para todos.
+--
+-- A carga feita pelo Python (SQLAlchemy) e o n8n conectam com o usuário
+-- "postgres" pela connection string do banco. Esse usuário ignora o RLS,
+-- então a carga continua funcionando normalmente.
+--
+-- O script pode ser executado mais de uma vez.
+-- =====================================================================
+
+ALTER TABLE partidos    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE deputados   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE proposicoes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE votacoes    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE despesas    ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS leitura_publica ON partidos;
+DROP POLICY IF EXISTS leitura_publica ON deputados;
+DROP POLICY IF EXISTS leitura_publica ON proposicoes;
+DROP POLICY IF EXISTS leitura_publica ON votacoes;
+DROP POLICY IF EXISTS leitura_publica ON despesas;
+
+CREATE POLICY leitura_publica ON partidos    FOR SELECT USING (true);
+CREATE POLICY leitura_publica ON deputados   FOR SELECT USING (true);
+CREATE POLICY leitura_publica ON proposicoes FOR SELECT USING (true);
+CREATE POLICY leitura_publica ON votacoes    FOR SELECT USING (true);
+CREATE POLICY leitura_publica ON despesas    FOR SELECT USING (true);
