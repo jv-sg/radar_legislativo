@@ -81146,7 +81146,7 @@
     "codTipo": 190,
     "numero": 2,
     "ano": 0,
-    "ementa": "Institui a obrigatoriedade de as empresas prestadoras de serviços e concessionárias de água, luz, telefone e internet, inserirem, nas faturas de consumo, no âmbito de sua publicidade institucional, as fotos de foragidos da Justiça, condenados definitivamente, por crimes de violência contra a mulher.",
+    "ementa": "Parecer da Relatora, Dep. Silvye Alves (UNIÃO-GO), pela aprovação do PL 1587/24, do Substitutivo da Comissão de Segurança Pública e Combate ao Crime Organizado, com substitutivo.",
     "dataApresentacao": "2026-12-03T16:44"
   },
   {
@@ -81156,7 +81156,7 @@
     "codTipo": 190,
     "numero": 3,
     "ano": 0,
-    "ementa": "ALTERA A LEI Nº 11.340, DE 7 DE AGOSTO DE 2006 (LEI MARIA DA PENHA), PARA TORNAR OBRIGATÓRIA A CRIAÇÃO E O FUNCIONAMENTO DE CENTROS DE REFERÊNCIA DE ATENDIMENTO À MULHER (CRAM) NOS ESTADOS, NO DISTRITO FEDERAL E NOS MUNICÍPIOS.",
+    "ementa": "Parecer da Relatora, Dep. Laura Carneiro (PSD-RJ), pela aprovação do PL 3048/25 e dos PLs 3990/25 e 1742/26, apensados, com substitutivo.",
     "dataApresentacao": "2026-12-03T18:03"
   },
   {
@@ -81278,5 +81278,45 @@
     "ano": 2026,
     "ementa": "Requeremos, nos termos do art. 114, inciso XIV, do Regimento Interno da Câmara dos Deputados, a INCLUSÃO NA ORDEM DO DIA, a Proposta de Emenda à Constituição nº 82 de 2007, que acrescenta os arts. 132-A e 135-A e altera o art. 168 da Constituição Federal para atribuir autonomia funcional e prerrogativas aos membros da Defensoria Pública, Advocacia da União, Procuradoria da Fazenda Nacional, Procuradoria Geral Federal, Procuradoria das autarquias e às Procuradorias dos Estados, do Distrito Federal e dos Municípios.",
     "dataApresentacao": "2026-12-03T19:08"
+  },
+  {
+    "id": 2662174,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2662174",
+    "siglaTipo": "SBT",
+    "codTipo": 255,
+    "numero": 2,
+    "ano": 0,
+    "ementa": "Institui a obrigatoriedade de as empresas prestadoras de serviços e concessionárias de água, luz, telefone e internet, inserirem, nas faturas de consumo, no âmbito de sua publicidade institucional, as fotos de foragidos da Justiça, condenados definitivamente, por crimes de violência contra a mulher.",
+    "dataApresentacao": "2026-12-03T19:30"
+  },
+  {
+    "id": 2662175,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2662175",
+    "siglaTipo": "SBT",
+    "codTipo": 255,
+    "numero": 3,
+    "ano": 0,
+    "ementa": "ALTERA A LEI Nº 11.340, DE 7 DE AGOSTO DE 2006 (LEI MARIA DA PENHA), PARA TORNAR OBRIGATÓRIA A CRIAÇÃO E O FUNCIONAMENTO DE CENTROS DE REFERÊNCIA DE ATENDIMENTO À MULHER (CRAM) NOS ESTADOS, NO DISTRITO FEDERAL E NOS MUNICÍPIOS.",
+    "dataApresentacao": "2026-12-03T19:32"
+  },
+  {
+    "id": 2662176,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2662176",
+    "siglaTipo": "RDF",
+    "codTipo": 197,
+    "numero": 1,
+    "ano": 0,
+    "ementa": "Redação Final ao PL 4774/2023",
+    "dataApresentacao": "2026-12-03T20:19"
+  },
+  {
+    "id": 2662177,
+    "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2662177",
+    "siglaTipo": "RDF",
+    "codTipo": 197,
+    "numero": 1,
+    "ano": 0,
+    "ementa": "Redação Final ao PL 3776/2025",
+    "dataApresentacao": "2026-12-03T20:20"
   }
 ]
