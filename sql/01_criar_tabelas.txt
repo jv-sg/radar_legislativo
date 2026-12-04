@@ -1,0 +1,129 @@
+-- =====================================================================
+-- Radar Legislativo - 01. Criação das tabelas (PostgreSQL / Supabase)
+-- =====================================================================
+-- Como usar: Supabase > SQL Editor > New query > colar tudo > Run.
+-- O script pode ser executado mais de uma vez (IF NOT EXISTS).
+--
+-- Modelo:
+--   Dimensões: partidos, deputados
+--   Fatos:     proposicoes, votacoes, despesas
+--
+-- Relacionamentos:
+--   deputados.id_partido           -> partidos.id    (FK)
+--   despesas.id_deputado           -> deputados.id   (FK)
+--   votacoes.id_proposicao_objeto  -> proposicoes.id (lógico, SEM FK:
+--     uma votação pode se referir a uma proposição apresentada antes
+--     da janela extraída, que não existe na tabela proposicoes)
+--
+-- As colunas seguem os Parquet gerados em data/normalise/ pela Etapa 3.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- Dimensão: partidos
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS partidos (
+    id      INTEGER PRIMARY KEY,
+    sigla   TEXT    NOT NULL,
+    nome    TEXT    NOT NULL
+);
+
+COMMENT ON TABLE  partidos       IS 'Dimensão: partidos políticos (fonte: /partidos).';
+COMMENT ON COLUMN partidos.id    IS 'Identificador do partido na API da Câmara.';
+
+
+-- ---------------------------------------------------------------------
+-- Dimensão: deputados
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS deputados (
+    id              INTEGER PRIMARY KEY,
+    nome            TEXT    NOT NULL,
+    sigla_partido   TEXT    NOT NULL,
+    id_partido      INTEGER REFERENCES partidos (id),
+    sigla_uf        CHAR(2) NOT NULL,
+    id_legislatura  INTEGER,
+    email           TEXT,
+    url_foto        TEXT
+);
+
+COMMENT ON TABLE  deputados            IS 'Dimensão: deputados em exercício (fonte: /deputados).';
+COMMENT ON COLUMN deputados.id_partido IS 'Extraído de uriPartido. FK para partidos.id.';
+
+CREATE INDEX IF NOT EXISTS idx_deputados_id_partido ON deputados (id_partido);
+CREATE INDEX IF NOT EXISTS idx_deputados_sigla_uf   ON deputados (sigla_uf);
+
+
+-- ---------------------------------------------------------------------
+-- Fato: proposicoes
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS proposicoes (
+    id                 INTEGER   PRIMARY KEY,
+    sigla_tipo         TEXT      NOT NULL,
+    cod_tipo           INTEGER,
+    numero             INTEGER   NOT NULL,
+    ano                SMALLINT  NOT NULL CHECK (ano > 0),
+    ementa             TEXT      NOT NULL,
+    data_apresentacao  TIMESTAMP NOT NULL
+);
+
+COMMENT ON TABLE  proposicoes     IS 'Fato: proposições apresentadas na janela extraída (fonte: /proposicoes, filtro por data de apresentação).';
+COMMENT ON COLUMN proposicoes.ano IS 'Ano da proposição. Documentos acessórios (ano = 0 na API: pareceres, emendas, substitutivos) são excluídos na Etapa 3.';
+
+CREATE INDEX IF NOT EXISTS idx_proposicoes_data_apresentacao ON proposicoes (data_apresentacao);
+CREATE INDEX IF NOT EXISTS idx_proposicoes_sigla_tipo        ON proposicoes (sigla_tipo);
+
+
+-- ---------------------------------------------------------------------
+-- Fato: votacoes
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS votacoes (
+    id                    TEXT      PRIMARY KEY,
+    data                  DATE      NOT NULL,
+    data_hora_registro    TIMESTAMP,
+    sigla_orgao           TEXT      NOT NULL,
+    descricao             TEXT      NOT NULL,
+    aprovacao             SMALLINT  CHECK (aprovacao IN (0, 1)),
+    proposicao_objeto     TEXT,
+    id_proposicao_objeto  INTEGER
+);
+
+COMMENT ON TABLE  votacoes                      IS 'Fato: votações realizadas na janela extraída (fonte: /votacoes).';
+COMMENT ON COLUMN votacoes.id                   IS 'Identificador da votação na API (texto, ex.: 2650001-12).';
+COMMENT ON COLUMN votacoes.aprovacao            IS '1 = aprovada, 0 = rejeitada, NULL = sem resultado de aprovação.';
+COMMENT ON COLUMN votacoes.id_proposicao_objeto IS 'Extraído de uriProposicaoObjeto. Relacionamento lógico com proposicoes.id (sem FK).';
+
+CREATE INDEX IF NOT EXISTS idx_votacoes_data                 ON votacoes (data);
+CREATE INDEX IF NOT EXISTS idx_votacoes_id_proposicao_objeto ON votacoes (id_proposicao_objeto);
+
+
+-- ---------------------------------------------------------------------
+-- Fato: despesas (cota parlamentar)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS despesas (
+    id                   BIGINT        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_deputado          INTEGER       NOT NULL REFERENCES deputados (id),
+    ano                  SMALLINT      NOT NULL,
+    mes                  SMALLINT      NOT NULL CHECK (mes BETWEEN 1 AND 12),
+    tipo_despesa         TEXT          NOT NULL,
+    cod_documento        TEXT,
+    tipo_documento       TEXT,
+    cod_tipo_documento   INTEGER,
+    data_documento       TIMESTAMP,
+    num_documento        TEXT,
+    valor_documento      NUMERIC(12,2) NOT NULL CHECK (valor_documento > 0),
+    valor_glosa          NUMERIC(12,2) CHECK (valor_glosa >= 0),
+    valor_liquido        NUMERIC(12,2),
+    nome_fornecedor      TEXT,
+    cnpj_cpf_fornecedor  TEXT,
+    parcela              SMALLINT
+);
+
+COMMENT ON TABLE  despesas                IS 'Fato: despesas da cota parlamentar por deputado e competência (fonte: /deputados/{id}/despesas).';
+COMMENT ON COLUMN despesas.id             IS 'Chave substituta: a API não fornece um identificador único por despesa.';
+COMMENT ON COLUMN despesas.cod_documento  IS 'Código do documento na Câmara. NULL em despesas sem documento (ex.: telefonia).';
+COMMENT ON COLUMN despesas.valor_liquido  IS 'Valor reembolsado (valor_documento - valor_glosa), com sinal padronizado na Etapa 3.';
+COMMENT ON COLUMN despesas.data_documento IS 'Data do documento fiscal. Pode ser NULL (ex.: telefonia).';
+
+CREATE INDEX IF NOT EXISTS idx_despesas_id_deputado ON despesas (id_deputado);
+CREATE INDEX IF NOT EXISTS idx_despesas_competencia ON despesas (ano, mes);
+CREATE INDEX IF NOT EXISTS idx_despesas_tipo        ON despesas (tipo_despesa);

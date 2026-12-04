@@ -1,0 +1,54 @@
+-- =====================================================================
+-- Radar Legislativo - 03. Conferência da estrutura e da carga
+-- =====================================================================
+-- Consultas apenas de leitura. Rode cada bloco separadamente no
+-- SQL Editor (selecione o trecho e clique em Run).
+-- =====================================================================
+
+
+-- 1) Logo após o 01: as 5 tabelas e suas colunas foram criadas?
+SELECT table_name, column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name IN ('partidos', 'deputados', 'proposicoes', 'votacoes', 'despesas')
+ORDER BY table_name, ordinal_position;
+
+
+-- 2) Logo após o 02: RLS ligado e política de leitura criada?
+SELECT c.relname AS tabela,
+       c.relrowsecurity AS rls_ligado,
+       p.polname AS politica
+FROM pg_class c
+LEFT JOIN pg_policy p ON p.polrelid = c.oid
+WHERE c.relnamespace = 'public'::regnamespace
+  AND c.relname IN ('partidos', 'deputados', 'proposicoes', 'votacoes', 'despesas')
+ORDER BY c.relname;
+
+
+-- 3) Depois da carga pelo Python: quantidade de linhas por tabela.
+--    Compare com o relatório do notebook 03 (linhas válidas).
+SELECT 'partidos' AS tabela, COUNT(*) AS linhas FROM partidos
+UNION ALL SELECT 'deputados',   COUNT(*) FROM deputados
+UNION ALL SELECT 'proposicoes', COUNT(*) FROM proposicoes
+UNION ALL SELECT 'votacoes',    COUNT(*) FROM votacoes
+UNION ALL SELECT 'despesas',    COUNT(*) FROM despesas;
+
+
+-- 4) Depois da carga: período coberto (o desafio exige pelo menos 30 dias).
+SELECT 'proposicoes' AS tabela,
+       MIN(data_apresentacao)::date AS inicio,
+       MAX(data_apresentacao)::date AS fim,
+       MAX(data_apresentacao)::date - MIN(data_apresentacao)::date + 1 AS dias
+FROM proposicoes
+UNION ALL
+SELECT 'votacoes', MIN(data), MAX(data), MAX(data) - MIN(data) + 1
+FROM votacoes;
+
+
+-- 5) Depois da carga: votações cuja proposição não está na base.
+--    É esperado haver algumas (proposições apresentadas antes da janela).
+SELECT COUNT(*) FILTER (WHERE v.id_proposicao_objeto IS NOT NULL)       AS votacoes_com_proposicao,
+       COUNT(*) FILTER (WHERE v.id_proposicao_objeto IS NOT NULL
+                          AND p.id IS NULL)                             AS proposicao_fora_da_base
+FROM votacoes v
+LEFT JOIN proposicoes p ON p.id = v.id_proposicao_objeto;
