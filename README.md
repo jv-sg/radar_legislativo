@@ -12,7 +12,7 @@ Projeto Integrador da Pós Xperiun. O cenário é a **Bússola Pública**, uma c
 | 2. Extração com Python | ✅ `src/02_extracao_v_1.ipynb` |
 | 3. Transformação com Pandas | ✅ `src/03_tratamento_da_base_bruta.ipynb` |
 | 3. Carga no PostgreSQL (Supabase) | ✅ `sql/` + `src/04_carga_postgres.ipynb` |
-| 4. Camada de IA | ⏳ |
+| 4. Camada de IA | ✅ `src/05_ia_enriquecimento.py` |
 | 5. Automação com n8n | ⏳ |
 
 ## Arquitetura (até aqui)
