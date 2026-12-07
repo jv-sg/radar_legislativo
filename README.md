@@ -111,7 +111,12 @@ Votações podem se referir a proposições apresentadas antes da janela extraí
 - **Limitações conhecidas:**
   - A lista de deputados é a dos deputados em exercício, então despesas de quem saiu do mandato na janela ficam de fora.
   - O mês mais recente de despesas fica incompleto por causa do prazo de entrega das notas.
-
+    
+- **Camada de IA com Google Gemini (`google-genai`).** Substituição da API da OpenAI pelo ecossistema gratuito do Google Gemini (`GEMINI_API_KEY`), evitando bloqueios de faturamento e mantendo viabilidade de execução sem custos.
+- **Classificação temática via embeddings e similaridade de cosseno.** Uso do modelo `gemini-embedding-001` para comparar semanticamente as ementas com vetores de referência (*Saúde*, *Tributário*, *Tecnologia* e *Educação*), reduzindo custo de tokens e garantindo consistência determinística na categorização (`tema_ia`).
+- **Resumos executivos padronizados.** Geração de sínteses em exatamente 3 tópicos diretos com foco em impacto regulatório, tributário e operacional para tomada de decisão empresarial (`resumo_executivo`).
+- **Processamento incremental e resiliência (*retry/fallback*).** O script consulta apenas registros onde `tema_ia` ou `resumo_executivo` estão nulos (`WHERE tema_ia IS NULL OR resumo_executivo IS NULL`), evitando reprocessamento, e implementa retentativas com alternância automática entre `gemini-3.5-flash-lite`, `gemini-2.5-flash-lite` e `gemini-3-flash-preview` em caso de picos de demanda (`503`/`429`).
+  
 ## Estrutura
 
 ```
