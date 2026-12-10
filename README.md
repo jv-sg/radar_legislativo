@@ -157,4 +157,4 @@ um nó JavaScript reúne os títulos e resumos em um boletim enviado pelo Gmail.
 ### Evidência de execução
 
 O teste de ponta a ponta consultou cinco proposições, gerou cinco resumos
-e entregou um único e-mail. O print da execução está na `n8n/Exec_boletim.png` ).
+e entregou um único e-mail. O print da execução está na `n8n/exec_boletim.png` ).
