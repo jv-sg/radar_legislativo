@@ -1,0 +1,178 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const escapar = texto => String(texto)\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;');\n\nconst blocos = $input.all().map((item, indice) => {\n  const proposicao = $('Postgres').itemMatching(indice).json;\n  const { sigla_tipo, numero, ano } = proposicao;\n\n  const resumo = (item.json.content?.parts ?? [])\n    .filter(parte => !parte.thought && typeof parte.text === 'string')\n    .map(parte => parte.text)\n    .join(' ')\n    .trim();\n\n  if (!sigla_tipo || numero == null || ano == null || !resumo) {\n    throw new Error(`Faltou a identificação ou o resumo no item ${indice + 1}.`);\n  }\n\n  const titulo = `${sigla_tipo} ${numero}/${ano}`;\n\n  return `\n    <div style=\"border-top:1px solid #dbe3ed;padding:14px 0\">\n      <h2 style=\"margin:0 0 6px;color:#17365d\">${escapar(titulo)}</h2>\n      <p style=\"margin:0;line-height:1.5\">${escapar(resumo)}</p>\n    </div>`;\n});\n\nreturn [{\n  json: {\n    assunto: 'Bússola Pública | Boletim legislativo semanal',\n    corpo: `<h1>Destaques legislativos da semana</h1>${blocos.join('')}`,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "66735336-cb06-41de-9f6c-768990bea664",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "destinatario@example.com",
+        "subject": "={{ $json.assunto }}",
+        "message": "={{ $json.corpo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "b06a8a87-e6a3-4f02-870d-79a8171e109a",
+      "name": "Send a message",
+      "webhookId": "4333bedd-6a6f-4efb-9be9-b60b2427b863",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mq07eBF9xDSu82n2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Resuma a ementa abaixo para um boletim legislativo, em português do Brasil.\n\nEscreva até duas frases, com no máximo 45 palavras no total. Comece pela mudança ou pelo fato principal. Diga quem é afetado se isso estiver claro na ementa.\n\nPreserve a situação descrita: um projeto propõe, um requerimento solicita e uma mensagem pode comunicar uma sanção já ocorrida. Use apenas informações presentes na ementa. Entregue somente o resumo, sem título, lista ou Markdown.Preserve os termos técnicos da ementa. Quando necessário, explique-os em linguagem simples, sem inventar termos nem afirmar que um projeto já virou lei.Se a medida ainda for um projeto, use ‘propõe’ ou ‘prevê’ para descrever seus efeitos\n\nEmenta:\n{{ $json.ementa }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "06855087-9b83-4fb0-828d-b1e214bc1e27",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HLqAvzzlDvbAa4cl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH periodo AS (\n    SELECT DATE_TRUNC(\n        'week', CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'\n    )::date AS inicio_semana_atual\n),\ncandidatas AS (\n    SELECT\n        p.id,\n        p.sigla_tipo,\n        p.numero,\n        p.ano,\n        p.ementa,\n        p.data_apresentacao,\n        LOWER(BTRIM(p.ementa)) AS texto\n    FROM proposicoes AS p\n    CROSS JOIN periodo AS s\n    WHERE p.data_apresentacao >= s.inicio_semana_atual - 7\n      AND p.data_apresentacao < s.inicio_semana_atual\n      AND NULLIF(BTRIM(p.ementa), '') IS NOT NULL\n),\nranking AS (\n    SELECT *,\n           CASE\n               WHEN texto ~ 'voto de (louvor|aplauso|pesar)|homenagem|sessão solene' THEN 0\n               WHEN texto ~ '^(requer|solicita).*(retirada de tramitação|arquivamento)' THEN 0\n               ELSE\n                   CASE WHEN texto ~ 'sanção|convertid[oa] na lei' THEN 4 ELSE 0 END\n                 + CASE WHEN texto ~ '(altera|revoga|regulamenta|modifica).*(lei|código|constituição)'\n                        THEN 3 ELSE 0 END\n                 + CASE WHEN texto ~ 'tribut|impost|isenção fiscal|regulação|obrigatoriedade|orçament'\n                        THEN 2 ELSE 0 END\n                 + CASE WHEN sigla_tipo IN ('PEC', 'PLP', 'PL', 'MPV') THEN 1 ELSE 0 END\n           END AS pontuacao_relevancia\n    FROM candidatas\n)\nSELECT id, sigla_tipo, numero, ano, ementa, data_apresentacao, pontuacao_relevancia\nFROM ranking\nORDER BY pontuacao_relevancia DESC, data_apresentacao DESC, id DESC\nLIMIT 5;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "182fbb3f-92cc-40ef-bfe6-63a6c576aeda",
+      "name": "Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "EhlEentHy172QxsM",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        0
+      ],
+      "id": "bffd67aa-a02a-47a1-b00d-c0400fab282e",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9fdc5dbb-742b-4c2d-ac0c-daa736338400",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9880e1b5aaa5c86f924c0a1c3e6ad075d9ae1bc537cb2644505237584b58127"
+  },
+  "nodeGroups": [],
+  "id": "I9Xk2ioIXhLNIMcI",
+  "tags": []
+}
