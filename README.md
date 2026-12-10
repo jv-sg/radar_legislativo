@@ -13,7 +13,7 @@ Projeto Integrador da Pós Xperiun. O cenário é a **Bússola Pública**, uma c
 | 3. Transformação com Pandas | ✅ `src/03_tratamento_da_base_bruta.ipynb` |
 | 3. Carga no PostgreSQL (Supabase) | ✅ `sql/` + `src/04_carga_postgres.ipynb` |
 | 4. Camada de IA | ✅ `src/05_ia_enriquecimento.py` |
-| 5. Automação com n8n | ⏳ |
+| 5. Automação com n8n | ✅ `n8n/boletim-legislativo.json` |
 
 ## Arquitetura (até aqui)
 
@@ -131,3 +131,30 @@ radar_legislativo/
 │   └── 03_tratamento_da_base_bruta.ipynb
 └── requirements.txt
 ```
+## Etapa 5 — Boletim legislativo semanal com n8n
+
+O workflow no n8n Cloud está configurado para rodar às segundas-feiras,
+às 8h, no horário de Brasília. Ele consulta no Supabase as proposições
+apresentadas na semana anterior, de segunda a domingo, e envia um único
+e-mail em HTML com até cinco destaques.
+
+A seleção usa uma pontuação editorial baseada em palavras-chave da ementa.
+O critério prioriza sinais como sanção, alteração de leis e impacto
+tributário ou regulatório. Em caso de empate, vem primeiro a proposição
+com data de apresentação mais recente.
+
+O Gemini gera um resumo de até duas frases por proposição. Em seguida,
+um nó JavaScript reúne os títulos e resumos em um boletim enviado pelo Gmail.
+
+### Como executar
+
+1. Importe o [workflow JSON](n8n/boletim-legislativo.json) no n8n.
+2. Configure as credenciais do Postgres, do Gemini e do Gmail.
+3. Substitua o endereço de exemplo no campo **Para** do nó Gmail.
+4. Confirme o fuso `America/Sao_Paulo` nas configurações do workflow.
+5. Faça um envio de teste para seu próprio endereço antes de publicar o fluxo.
+
+### Evidência de execução
+
+O teste de ponta a ponta consultou cinco proposições, gerou cinco resumos
+e entregou um único e-mail. O print da execução está na `n8n/Exec_boletim.png` ).
