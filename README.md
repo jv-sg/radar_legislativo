@@ -1,6 +1,6 @@
 # Radar Legislativo
 
-Pipeline de dados que coleta, valida, organiza e enriquece com IA os dados públicos da [API de Dados Abertos da Câmara dos Deputados](https://dadosabertos.camara.leg.br/swagger/api.html): deputados, partidos, proposições, votações e despesas da cota parlamentar. Toda segunda-feira, um workflow no n8n envia por e-mail os cinco destaques da semana anterior a quem se cadastrou num formulário.
+Pipeline de dados que coleta, valida, organiza e enriquece com IA os dados públicos da [API de Dados Abertos da Câmara dos Deputados](https://dadosabertos.camara.leg.br/swagger/api.html): deputados, partidos, proposições, votações e despesas da cota parlamentar. Toda segunda-feira, um workflow no n8n envia por e-mail os cinco destaques da semana anterior a quem se cadastrou no [formulário](https://jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202).
 
 ![Boletim semanal recebido por e-mail](n8n/resultado_e-mail.png)
 
@@ -25,7 +25,7 @@ Situação conferida em 11/12/2026.
 | 2. Extração com Python | ✅ Concluída | `src/02_extracao_v_1.ipynb` |
 | 3. Transformação com Pandas e carga no PostgreSQL | ✅ Concluída | `src/03_tratamento_da_base_bruta.ipynb`, `src/04_carga_postgres.ipynb`, `sql/` |
 | 4. Camada de IA | 🟡 Em andamento: 58% das ementas classificadas, limitado pela cota diária gratuita | `src/05_ia_enriquecimento.py`, `sql/04_camada_ia.txt` |
-| 5. Automação com n8n | 🟡 Boletim e formulário testados; falta publicar o workflow | `n8n/boletim-legislativo.json` |
+| 5. Automação com n8n | ✅ Publicado: boletim semanal e formulário de cadastro | `n8n/boletim-legislativo.json` |
 
 O que falta está em [Pendências](#pendências).
 
@@ -294,7 +294,7 @@ A prioridade vem da camada de IA. As palavras-chave da ementa só complementam. 
 5. Antes do envio, rode as Etapas 2 a 4 para a semana anterior, com `--limite-resumos 200`. Sem proposições no período, o fluxo termina sem enviar e-mail. Sem a Etapa 4, a seleção usa só as palavras-chave.
 6. Cadastre o seu e-mail pelo formulário e execute o envio manualmente antes de publicar.
 
-Depois de publicado, o formulário fica em [jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202](https://jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202). O endereço com `form-test` só funciona enquanto o editor do n8n está aguardando um teste.
+O workflow está publicado desde 11/12/2026. Para receber o boletim, cadastre-se no formulário: [jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202](https://jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202).
 
 ### Evidência de execução
 
@@ -326,7 +326,6 @@ Nessa execução, o nó do Gemini devolveu erro e o boletim usou os resumos da E
 ## Pendências
 
 - [ ] Concluir embeddings, classificação e resumos da base: faltam 830 ementas e 669 resumos.
-- [ ] Publicar o workflow no n8n, para o envio de segunda-feira e o link do formulário funcionarem.
 - [ ] Automatizar a ingestão, hoje manual.
 - [ ] Aplicar `sql/02_seguranca_somente_leitura.txt` no Supabase: as cinco tabelas principais estão sem a política de leitura.
 - [ ] Publicar aqui o link do banco em modo leitura e um print das tabelas.
