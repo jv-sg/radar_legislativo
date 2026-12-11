@@ -207,6 +207,7 @@ cython_debug/
 # .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
+Data_Challenge-Pós_Xperiun.md
 
 # Ruff stuff:
 .ruff_cache/
