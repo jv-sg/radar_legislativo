@@ -1,0 +1,77 @@
+-- =====================================================================
+-- Radar Legislativo - 04. Camada de IA (Etapa 4)
+-- =====================================================================
+-- Rode DEPOIS do 01 e do 02, antes de src/05_ia_enriquecimento.py.
+-- O script pode ser executado mais de uma vez (IF NOT EXISTS).
+--
+-- O que ele cria:
+--   1. Extensão pgvector, para guardar o embedding de cada ementa.
+--   2. Colunas de IA na tabela proposicoes.
+--   3. Tabela ia_execucoes, que registra chamadas e tokens de cada
+--      execução (controle de custo pedido no desafio).
+-- =====================================================================
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+
+-- ---------------------------------------------------------------------
+-- Colunas de IA em proposicoes
+-- ---------------------------------------------------------------------
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS tema_ia               VARCHAR(60);
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS tema_similaridade     REAL;
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS embedding_ementa      vector(768);
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS resumo_executivo      TEXT;
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS impacto_empresarial   VARCHAR(10)
+    CHECK (impacto_empresarial IN ('alto', 'medio', 'baixo'));
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS ia_prompt_versao      VARCHAR(20);
+ALTER TABLE proposicoes ADD COLUMN IF NOT EXISTS ia_processado_em      TIMESTAMPTZ;
+
+COMMENT ON COLUMN proposicoes.tema_ia             IS 'Tema de maior similaridade de cosseno entre o embedding da ementa e os embeddings dos temas. "Outros" quando nenhum tema passa do limiar; "Administrativo" para tipos sem conteúdo normativo (atas, documentos).';
+COMMENT ON COLUMN proposicoes.tema_similaridade   IS 'Similaridade de cosseno com o tema escolhido, calculada com os vetores centralizados (valores típicos entre 0,05 e 0,40). Quanto maior, mais clara a classificação.';
+COMMENT ON COLUMN proposicoes.embedding_ementa    IS 'Embedding da ementa (gemini-embedding-001, 768 dimensões). Permite reclassificar sem chamar a API de novo e fazer busca semântica.';
+COMMENT ON COLUMN proposicoes.resumo_executivo    IS 'Resumo em 3 linhas para executivos, gerado por LLM só com base na ementa. Só para tipos normativos (PL, PLP, PEC, MPV, PLV, PDL, PLN, PRC).';
+COMMENT ON COLUMN proposicoes.impacto_empresarial IS 'Impacto potencial para empresas (alto/medio/baixo), estimado pelo LLM. Usado para priorizar alertas e o relatório semanal.';
+COMMENT ON COLUMN proposicoes.ia_prompt_versao    IS 'Versão do prompt que gerou o resumo. Ao mudar o prompt, o script refaz os resumos antigos.';
+
+CREATE INDEX IF NOT EXISTS idx_proposicoes_tema_ia ON proposicoes (tema_ia);
+
+
+-- ---------------------------------------------------------------------
+-- Log de execuções da IA (controle de custo)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ia_execucoes (
+    id              BIGINT      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    executado_em    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    etapa           TEXT        NOT NULL CHECK (etapa IN ('embedding', 'resumo')),
+    modelo          TEXT        NOT NULL,
+    registros       INTEGER     NOT NULL,
+    chamadas_api    INTEGER     NOT NULL,
+    tokens_entrada  INTEGER,
+    tokens_saida    INTEGER,
+    duracao_seg     REAL
+);
+
+COMMENT ON TABLE ia_execucoes IS 'Uma linha por etapa de cada execução de src/05_ia_enriquecimento.py: quantos registros, chamadas e tokens foram usados.';
+
+ALTER TABLE ia_execucoes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS leitura_publica ON ia_execucoes;
+CREATE POLICY leitura_publica ON ia_execucoes FOR SELECT USING (true);
+
+
+-- ---------------------------------------------------------------------
+-- Cache dos embeddings dos temas
+-- ---------------------------------------------------------------------
+-- O script só gera de novo o embedding de um tema quando a descrição muda.
+-- Economiza cota e deixa registrado no banco quais temas existem.
+CREATE TABLE IF NOT EXISTS ia_temas (
+    tema           TEXT        PRIMARY KEY,
+    descricao      TEXT        NOT NULL,
+    embedding      vector(768) NOT NULL,
+    atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE ia_temas IS 'Temas da classificação e o embedding da descrição de cada um (gemini-embedding-001).';
+
+ALTER TABLE ia_temas ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS leitura_publica ON ia_temas;
+CREATE POLICY leitura_publica ON ia_temas FOR SELECT USING (true);
