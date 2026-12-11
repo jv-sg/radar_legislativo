@@ -3,37 +3,45 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const escapar = texto => String(texto)\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;');\n\nconst IMPACTO = {\n  alto: { rotulo: 'Impacto alto', cor: '#b42318' },\n  medio: { rotulo: 'Impacto médio', cor: '#b54708' },\n  baixo: { rotulo: 'Impacto baixo', cor: '#475467' },\n};\n\nconst blocos = $input.all().map((item, indice) => {\n  const p = $('Postgres').itemMatching(indice).json;\n  if (!p.sigla_tipo || p.numero == null || p.ano == null) {\n    throw new Error(`Faltou a identificação da proposição no item ${indice + 1}.`);\n  }\n\n  const textoGemini = (item.json.content?.parts ?? [])\n    .filter(parte => !parte.thought && typeof parte.text === 'string')\n    .map(parte => parte.text)\n    .join(' ')\n    .trim();\n  // Sem resposta do Gemini, usa o resumo da Etapa 4 ou, em último caso, a ementa.\n  const texto = textoGemini || p.resumo_executivo || p.ementa;\n\n  const titulo = `${p.sigla_tipo} ${p.numero}/${p.ano}`;\n  const link = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${p.id}`;\n  const impacto = IMPACTO[p.impacto_empresarial];\n  const etiquetas = [\n    p.tema_ia ? `<strong>${escapar(p.tema_ia)}</strong>` : '',\n    impacto ? `<span style=\"color:${impacto.cor}\">${impacto.rotulo}</span>` : '',\n  ].filter(Boolean).join(' · ');\n\n  return `\n    <div style=\"border-top:1px solid #dbe3ed;padding:14px 0\">\n      <h2 style=\"margin:0 0 6px\"><a href=\"${link}\" style=\"color:#17365d\">${escapar(titulo)}</a></h2>\n      ${etiquetas ? `<p style=\"margin:0 0 6px;font-size:13px\">${etiquetas}</p>` : ''}\n      <p style=\"margin:0;line-height:1.5\">${escapar(texto)}</p>\n    </div>`;\n});\n\nreturn [{\n  json: {\n    assunto: 'Bússola Pública | Boletim legislativo semanal',\n    corpo: `<h1>Destaques legislativos da semana</h1>${blocos.join('')}`,\n  },\n}];"
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
       },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "157ae9c8-bf6b-4221-a932-1ef28636e97a",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
       "position": [
-        672,
-        0
-      ],
-      "id": "66735336-cb06-41de-9f6c-768990bea664",
-      "name": "Code in JavaScript"
+        592,
+        -32
+      ]
     },
     {
       "parameters": {
-        "sendTo": "destinatario@example.com",
-        "subject": "={{ $json.assunto }}",
-        "message": "={{ $json.corpo }}",
+        "operation": "executeQuery",
+        "query": "-- Cinco destaques da semana anterior (segunda a domingo), no horário de Brasília.\n-- A prioridade vem da camada de IA (Etapa 4): impacto empresarial e tema.\n-- As palavras-chave da ementa só desempatam ou cobrem o que a IA ainda não processou.\nWITH periodo AS (\n    SELECT DATE_TRUNC(\n        'week', CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'\n    )::date AS inicio_semana_atual\n),\ncandidatas AS (\n    SELECT\n        p.id, p.sigla_tipo, p.numero, p.ano, p.ementa, p.data_apresentacao,\n        p.tema_ia, p.impacto_empresarial, p.resumo_executivo,\n        LOWER(BTRIM(p.ementa)) AS texto\n    FROM proposicoes AS p\n    CROSS JOIN periodo AS s\n    WHERE p.data_apresentacao >= s.inicio_semana_atual - 7\n      AND p.data_apresentacao < s.inicio_semana_atual\n      AND NULLIF(BTRIM(p.ementa), '') IS NOT NULL\n      -- Só tipos que criam ou alteram normas (os mesmos que recebem resumo na Etapa 4).\n      AND p.sigla_tipo IN ('PL', 'PLP', 'PEC', 'MPV', 'PLV', 'PDL', 'PLN', 'PRC')\n),\nranking AS (\n    SELECT *,\n           CASE impacto_empresarial\n               WHEN 'alto' THEN 6\n               WHEN 'medio' THEN 3\n               WHEN 'baixo' THEN 0\n               ELSE 1  -- ainda sem avaliação da IA\n           END\n         + CASE WHEN tema_ia IN (\n               'Tributário', 'Trabalho e Previdência', 'Tecnologia e Comunicações',\n               'Energia e Mineração', 'Economia, Indústria e Comércio'\n           ) THEN 2 ELSE 0 END\n         + CASE WHEN texto ~ 'tribut|impost|isenção fiscal|regulação|obrigatoriedade' THEN 1 ELSE 0 END\n         - CASE WHEN texto ~ 'homenagem|denomina |dia nacional|semana nacional|radiodifusão' THEN 3 ELSE 0 END\n           AS pontuacao_relevancia\n    FROM candidatas\n)\nSELECT id, sigla_tipo, numero, ano, ementa, data_apresentacao,\n       tema_ia, impacto_empresarial, resumo_executivo, pontuacao_relevancia\nFROM ranking\nORDER BY pontuacao_relevancia DESC, data_apresentacao DESC, id DESC\nLIMIT 5;",
         "options": {}
       },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
+      "id": "c54032c2-4184-41a2-80f7-8e8b82802663",
+      "name": "Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
       "position": [
-        848,
-        0
+        800,
+        -32
       ],
-      "id": "b06a8a87-e6a3-4f02-870d-79a8171e109a",
-      "name": "Send a message",
-      "webhookId": "4333bedd-6a6f-4efb-9be9-b60b2427b863",
       "credentials": {
-        "gmailOAuth2": {
-          "id": "mq07eBF9xDSu82n2",
-          "name": "Gmail account"
+        "postgres": {
+          "id": "Sr6YjLlNu0LQUhNJ",
+          "name": "Postgres account"
         }
       }
     },
@@ -55,88 +63,229 @@
         "builtInTools": {},
         "options": {}
       },
+      "id": "2458a19f-a689-4575-a738-e005bf86d414",
+      "name": "Message a model",
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        384,
-        0
+        960,
+        -32
       ],
-      "id": "06855087-9b83-4fb0-828d-b1e214bc1e27",
-      "name": "Message a model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "HLqAvzzlDvbAa4cl",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
+        "jsCode": "const escapar = texto => String(texto)\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;');\n\nconst IMPACTO = {\n  alto: { rotulo: 'Impacto alto', cor: '#b42318' },\n  medio: { rotulo: 'Impacto médio', cor: '#b54708' },\n  baixo: { rotulo: 'Impacto baixo', cor: '#475467' },\n};\n\nconst blocos = $input.all().map((item, indice) => {\n  const p = $('Postgres').itemMatching(indice).json;\n  if (!p.sigla_tipo || p.numero == null || p.ano == null) {\n    throw new Error(`Faltou a identificação da proposição no item ${indice + 1}.`);\n  }\n\n  const textoGemini = (item.json.content?.parts ?? [])\n    .filter(parte => !parte.thought && typeof parte.text === 'string')\n    .map(parte => parte.text)\n    .join(' ')\n    .trim();\n  // Sem resposta do Gemini, usa o resumo da Etapa 4 ou, em último caso, a ementa.\n  const texto = textoGemini || p.resumo_executivo || p.ementa;\n\n  const titulo = `${p.sigla_tipo} ${p.numero}/${p.ano}`;\n  const link = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${p.id}`;\n  const impacto = IMPACTO[p.impacto_empresarial];\n  const etiquetas = [\n    p.tema_ia ? `<strong>${escapar(p.tema_ia)}</strong>` : '',\n    impacto ? `<span style=\"color:${impacto.cor}\">${impacto.rotulo}</span>` : '',\n  ].filter(Boolean).join(' · ');\n\n  return `\n    <div style=\"border-top:1px solid #dbe3ed;padding:14px 0\">\n      <h2 style=\"margin:0 0 6px\"><a href=\"${link}\" style=\"color:#17365d\">${escapar(titulo)}</a></h2>\n      ${etiquetas ? `<p style=\"margin:0 0 6px;font-size:13px\">${etiquetas}</p>` : ''}\n      <p style=\"margin:0;line-height:1.5\">${escapar(texto).replaceAll('\\n', '<br>')}</p>\n    </div>`;\n});\n\nreturn [{\n  json: {\n    assunto: 'Bússola Pública | Boletim legislativo semanal',\n    corpo: `<h1>Destaques legislativos da semana</h1>${blocos.join('')}`,\n  },\n}];"
+      },
+      "id": "4b6344fb-d750-4041-9e2b-b5d35ee2cc9a",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        -32
+      ]
+    },
+    {
+      "parameters": {
         "operation": "executeQuery",
-        "query": "-- Cinco destaques da semana anterior (segunda a domingo), no horário de Brasília.\n-- A prioridade vem da camada de IA (Etapa 4): impacto empresarial e tema.\n-- As palavras-chave da ementa só desempatam ou cobrem o que a IA ainda não processou.\nWITH periodo AS (\n    SELECT DATE_TRUNC(\n        'week', CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'\n    )::date AS inicio_semana_atual\n),\ncandidatas AS (\n    SELECT\n        p.id, p.sigla_tipo, p.numero, p.ano, p.ementa, p.data_apresentacao,\n        p.tema_ia, p.impacto_empresarial, p.resumo_executivo,\n        LOWER(BTRIM(p.ementa)) AS texto\n    FROM proposicoes AS p\n    CROSS JOIN periodo AS s\n    WHERE p.data_apresentacao >= s.inicio_semana_atual - 7\n      AND p.data_apresentacao < s.inicio_semana_atual\n      AND NULLIF(BTRIM(p.ementa), '') IS NOT NULL\n      -- Só tipos que criam ou alteram normas (os mesmos que recebem resumo na Etapa 4).\n      AND p.sigla_tipo IN ('PL', 'PLP', 'PEC', 'MPV', 'PLV', 'PDL', 'PLN', 'PRC')\n),\nranking AS (\n    SELECT *,\n           CASE impacto_empresarial\n               WHEN 'alto' THEN 6\n               WHEN 'medio' THEN 3\n               WHEN 'baixo' THEN 0\n               ELSE 1  -- ainda sem avaliação da IA\n           END\n         + CASE WHEN tema_ia IN (\n               'Tributário', 'Trabalho e Previdência', 'Tecnologia e Comunicações',\n               'Energia e Mineração', 'Economia, Indústria e Comércio'\n           ) THEN 2 ELSE 0 END\n         + CASE WHEN texto ~ 'tribut|impost|isenção fiscal|regulação|obrigatoriedade' THEN 1 ELSE 0 END\n         - CASE WHEN texto ~ 'homenagem|denomina |dia nacional|semana nacional|radiodifusão' THEN 3 ELSE 0 END\n           AS pontuacao_relevancia\n    FROM candidatas\n)\nSELECT id, sigla_tipo, numero, ano, ementa, data_apresentacao,\n       tema_ia, impacto_empresarial, resumo_executivo, pontuacao_relevancia\nFROM ranking\nORDER BY pontuacao_relevancia DESC, data_apresentacao DESC, id DESC\nLIMIT 5;",
+        "query": "SELECT nome, email FROM inscritos WHERE ativo = true;",
         "options": {}
       },
+      "id": "39ecd5ff-8d47-41f3-a7cd-0a116f8fb099",
+      "name": "Execute a SQL query",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        224,
-        0
+        1424,
+        -32
       ],
-      "id": "182fbb3f-92cc-40ef-bfe6-63a6c576aeda",
-      "name": "Postgres",
       "credentials": {
         "postgres": {
-          "id": "EhlEentHy172QxsM",
+          "id": "Sr6YjLlNu0LQUhNJ",
           "name": "Postgres account"
         }
       }
     },
     {
       "parameters": {
-        "rule": {
-          "interval": [
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $('Code in JavaScript').item.json.assunto }}",
+        "message": "={{ $('Code in JavaScript').item.json.corpo }}",
+        "options": {}
+      },
+      "id": "07e587a9-d4ef-4c16-a095-bd937349fbc7",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        -32
+      ],
+      "webhookId": "ccaa8ec2-8966-4544-b6ab-e71610e09dc1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Bd4YTdMOmA9CRxwg",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Cadastro no boletim legislativo semanal",
+        "formFields": {
+          "values": [
             {
-              "field": "weeks",
-              "triggerAtDay": [
-                1
-              ],
-              "triggerAtHour": 8
+              "fieldLabel": "Nome",
+              "placeholder": "Seu nome",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "É da empresa?",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sim"
+                  },
+                  {
+                    "option": "Não"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "requiredField": true
             }
           ]
-        }
+        },
+        "options": {},
+        "formDescription": "Receba toda segunda-feira, por e-mail, os cinco destaques legislativos da semana anterior."
       },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.4,
+      "id": "6f1953b9-e643-4c06-b0bc-53ad70d9a8bc",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
       "position": [
-        16,
-        0
+        576,
+        160
       ],
-      "id": "bffd67aa-a02a-47a1-b00d-c0400fab282e",
-      "name": "Schedule Trigger"
+      "webhookId": "662d66e9-8b22-4ff2-b21e-218626362202"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "inscritos",
+          "mode": "list",
+          "cachedResultName": "inscritos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ativo": true,
+            "nome": "={{ $json[\"Nome\"] }}",
+            "email": "={{ $json[\"E-mail\"] }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ativo",
+              "displayName": "ativo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "criado_em",
+              "displayName": "criado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3dfe8eb0-c54e-4c68-b5f1-8f86cff57ced",
+      "name": "Insert or update rows in a table",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        800,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Sr6YjLlNu0LQUhNJ",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "Code in JavaScript": {
+    "Schedule Trigger": {
       "main": [
         [
           {
-            "node": "Send a message",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Message a model": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript",
+            "node": "Postgres",
             "type": "main",
             "index": 0
           }
@@ -154,11 +303,44 @@
         ]
       ]
     },
-    "Schedule Trigger": {
+    "Message a model": {
       "main": [
         [
           {
-            "node": "Postgres",
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert or update rows in a table",
             "type": "main",
             "index": 0
           }
@@ -166,18 +348,19 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
+    "availableInMCP": true,
     "timezone": "America/Sao_Paulo"
   },
-  "versionId": "9fdc5dbb-742b-4c2d-ac0c-daa736338400",
+  "versionId": "e4b8df83-0fcb-4dc7-aa9d-e3d7239feaae",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "d9880e1b5aaa5c86f924c0a1c3e6ad075d9ae1bc537cb2644505237584b58127"
+    "instanceId": "c8033faace51750c27cb8935c18c4246e7ec18303f7750c66989905e4e9e7f12"
   },
   "nodeGroups": [],
-  "id": "I9Xk2ioIXhLNIMcI",
+  "id": "jG7vgzQLkZbV9O76",
   "tags": []
 }
