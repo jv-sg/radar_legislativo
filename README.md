@@ -1,8 +1,8 @@
 # Radar Legislativo
 
-Pipeline de dados que coleta, valida, organiza e enriquece com IA os dados públicos da [API de Dados Abertos da Câmara dos Deputados](https://dadosabertos.camara.leg.br/swagger/api.html): deputados, partidos, proposições, votações e despesas da cota parlamentar. Toda segunda-feira, um workflow no n8n envia por e-mail os cinco destaques da semana anterior.
+Pipeline de dados que coleta, valida, organiza e enriquece com IA os dados públicos da [API de Dados Abertos da Câmara dos Deputados](https://dadosabertos.camara.leg.br/swagger/api.html): deputados, partidos, proposições, votações e despesas da cota parlamentar. Toda segunda-feira, um workflow no n8n envia por e-mail os cinco destaques da semana anterior a quem se cadastrou num formulário.
 
-![Boletim semanal recebido por e-mail](n8n/destaques_legislativos_da_semana.png)
+![Boletim semanal recebido por e-mail](n8n/resultado_e-mail.png)
 
 ## O problema
 
@@ -12,7 +12,7 @@ Projeto Integrador da Pós Xperiun. O cenário é a **Bússola Pública**, uma c
 |---|---|
 | Não existe base de dados nem histórico | PostgreSQL no Supabase, com carga que pode ser repetida sem duplicar |
 | Cada analista classifica os temas do seu jeito | Classificação por embeddings, com uma lista única de 14 temas |
-| Os alertas dependem da memória do analista | Boletim semanal automático por e-mail (n8n) |
+| Os alertas dependem da memória do analista | Boletim semanal automático por e-mail, com cadastro dos leitores por formulário (n8n) |
 | Nenhum indicador é medido | Tabelas fato e dimensão prontas para consulta em SQL |
 
 ## Status
@@ -24,8 +24,8 @@ Situação conferida em 11/12/2026.
 | 1. Exploração da API | ✅ Concluída | `src/01_exploracao_api.ipynb` |
 | 2. Extração com Python | ✅ Concluída | `src/02_extracao_v_1.ipynb` |
 | 3. Transformação com Pandas e carga no PostgreSQL | ✅ Concluída | `src/03_tratamento_da_base_bruta.ipynb`, `src/04_carga_postgres.ipynb`, `sql/` |
-| 4. Camada de IA | 🟡 Código pronto, processamento parcial da base | `src/05_ia_enriquecimento.py`, `sql/04_camada_ia.txt` |
-| 5. Automação com n8n | 🟡 Boletim atualizado para usar o tema e o impacto da Etapa 4; falta reimportar no n8n e testar o envio | `n8n/boletim-legislativo.json` |
+| 4. Camada de IA | 🟡 Em andamento: 58% das ementas classificadas, limitado pela cota diária gratuita | `src/05_ia_enriquecimento.py`, `sql/04_camada_ia.txt` |
+| 5. Automação com n8n | 🟡 Boletim e formulário testados; falta publicar o workflow | `n8n/boletim-legislativo.json` |
 
 O que falta está em [Pendências](#pendências).
 
@@ -38,8 +38,9 @@ flowchart LR
     PAR -.->|linhas reprovadas| REJ[("rejeitados<br/>com motivo")]
     PAR -->|"SQLAlchemy (Etapa 3)"| PG[("PostgreSQL<br/>Supabase + pgvector")]
     PG <-->|"Etapa 4: embeddings,<br/>tema e resumo"| IA[Google Gemini]
+    FORM[Formulário de cadastro] -->|n8n| PG
     PG -->|"segunda-feira, 8h"| N8N["n8n (Etapa 5)<br/>ranking + resumo Gemini"]
-    N8N --> MAIL[Boletim por e-mail]
+    N8N --> MAIL[Boletim por e-mail<br/>para cada inscrito]
 ```
 
 As Etapas 2 a 4 são executadas manualmente. O workflow do n8n lê o banco, mas não faz a ingestão: **rode as Etapas 2 a 4 antes de cada segunda-feira** para o boletim ter dados da semana.
@@ -86,17 +87,17 @@ A carga pode ser repetida sem duplicar dados:
 
 ## Resultado da última carga completa
 
-Janela de 04/11/2026 a 03/12/2026 (30 dias):
+Janela de 12/11/2026 a 11/12/2026 (30 dias):
 
 | Tabela | Linhas brutas | Linhas válidas | Rejeitadas |
 |---|---:|---:|---|
 | deputados | 513 | 513 | 0 |
 | partidos | 21 | 21 | 0 |
-| proposicoes | 8.132 | 2.641 | 5.424 documentos acessórios (fora do escopo) + 67 com ementa nula |
-| votacoes | 2.117 | 2.117 | 0 |
-| despesas | 5.177 | 5.177 | 0 (sem estornos na janela) |
+| proposicoes | 8.397 | 2.620 | 5.715 documentos acessórios (fora do escopo) + 62 com ementa nula |
+| votacoes | 1.707 | 1.707 | 0 |
+| despesas | 8.189 | 8.182 | 3 despesas canceladas por estorno + 4 estornos |
 
-Depois dessa carga, um teste de ingestão incremental acrescentou proposições até 09/12/2026. Em 11/12/2026, a tabela `proposicoes` tinha 2.993 linhas. Votações e despesas continuam na janela original.
+O banco acumula as cargas anteriores. Em 11/12/2026, ele cobria 38 dias (04/11 a 11/12): 3.271 proposições, 2.608 votações e 8.182 despesas.
 
 ## Modelo de dados
 
@@ -125,6 +126,14 @@ Votações podem se referir a proposições apresentadas antes da janela extraí
 |---|---|
 | `ia_temas` | `tema` (PK), `descricao`, `embedding`, `atualizado_em` |
 | `ia_execucoes` | `id` (PK), `executado_em`, `etapa`, `modelo`, `registros`, `chamadas_api`, `tokens_entrada`, `tokens_saida`, `duracao_seg` |
+
+**Apoio ao boletim**
+
+| Tabela | Colunas |
+|---|---|
+| `inscritos` | `id` (PK), `nome`, `email` (único), `ativo`, `criado_em` |
+
+A tabela `inscritos` foi criada direto no Supabase e é preenchida pelo formulário do n8n.
 
 ## Validações (Etapa 3)
 
@@ -175,23 +184,23 @@ Com o limiar de 0,08, 125 das 1.000 ementas ficam como `Outros`. São principalm
 
 | Item | Feito | Total |
 |---|---:|---:|
-| Embeddings de ementas | 1.000 | 2.496 elegíveis |
-| Vetores dos temas | 0 | 14 |
-| Resumos com o prompt atual (`v2`) | 10 | 810 normativas |
+| Vetores dos temas | 14 | 14 |
+| Proposições com tema | 2.441 | 3.271 |
+| Resumos com o prompt atual (`v2`) | 210 | 879 normativas |
 
-Como os vetores dos temas ainda não existem, **a classificação com os 14 temas ainda não foi aplicada**. Os 30 registros com Saúde, Tributário ou Tecnologia vêm de um teste da primeira versão do script, que só tinha quatro temas. Para aplicá-la, execute o script.
+Das 2.441 proposições com tema, 535 são `Administrativo` e 251 ficaram como `Outros`. As 830 ainda sem tema aguardam a cota diária de embeddings. Os resumos cobrem todas as proposições normativas a partir de 02/12/2026.
 
 ### Custo medido
 
-O teste com 10 resumos, registrado em `ia_execucoes`, usou `gemini-3.5-flash-lite`:
+As execuções ficam registradas em `ia_execucoes`. Resumos com `gemini-3.5-flash-lite`:
 
-| | 10 resumos (medido) | 800 pendentes (estimado) |
+| | 200 resumos (medido) | 669 pendentes (estimado) |
 |---|---:|---:|
-| Tokens de entrada | 3.402 | ~272 mil |
-| Tokens de saída | 1.195 | ~96 mil |
-| Tempo | 60 s | ~80 min |
+| Tokens de entrada | 65.509 | ~219 mil |
+| Tokens de saída | 22.398 | ~75 mil |
+| Tempo | 20 min | ~70 min |
 
-Todo o processamento foi feito no plano gratuito. Na prática, o limite é a cota diária, e não o preço.
+Os embeddings de 900 ementas usaram cerca de 52 mil tokens, em uma chamada por minuto. Todo o processamento foi feito no plano gratuito. Na prática, o limite é a cota diária, e não o preço.
 
 ### Prompts
 
@@ -251,15 +260,20 @@ Resumo da análise: {{ $json.resumo_executivo || 'não disponível' }}
 
 ## Etapa 5 — Boletim semanal com n8n
 
-![Execução bem-sucedida do workflow](n8n/exec_boletim.png)
+![Workflow no n8n: envio semanal e formulário de cadastro](n8n/exec_boletim.png)
 
-O workflow está agendado para as segundas-feiras, às 8h. Ele tem cinco nós:
+O workflow tem dois fluxos.
+
+**Cadastro.** Um formulário do n8n pede nome e e-mail e grava o inscrito na tabela `inscritos`. Se o e-mail já existir, o cadastro é atualizado em vez de duplicado.
+
+**Envio semanal**, às segundas-feiras, às 8h:
 
 1. **Schedule Trigger:** inicia o fluxo.
 2. **Postgres:** busca as proposições normativas apresentadas na semana anterior, de segunda a domingo, e escolhe até cinco.
 3. **Gemini:** escreve cada destaque em até duas frases, com base na ementa, no tema e no resumo da Etapa 4.
 4. **Code (JavaScript):** monta um único HTML com título, tema, impacto, texto e link para a ficha na Câmara. Se o Gemini falhar, usa o resumo salvo no banco ou a ementa.
-5. **Gmail:** envia o boletim.
+5. **Postgres:** lista os inscritos ativos.
+6. **Gmail:** envia o boletim para cada inscrito.
 
 A prioridade vem da camada de IA. As palavras-chave da ementa só complementam. Em caso de empate, vem primeiro a proposição mais recente.
 
@@ -273,16 +287,20 @@ A prioridade vem da camada de IA. As palavras-chave da ementa só complementam. 
 
 ### Como executar
 
-1. Importe o [workflow](n8n/boletim-legislativo.json) no n8n.
-2. Configure as credenciais do Postgres, do Gemini e do Gmail.
-3. Substitua `destinatario@example.com` no campo **Para** do nó Gmail.
+1. Crie no Supabase a tabela `inscritos`, com as colunas do [modelo de dados](#modelo-de-dados).
+2. Importe o [workflow](n8n/boletim-legislativo.json) no n8n.
+3. Configure as credenciais do Postgres, do Gemini e do Gmail.
 4. Confirme em **Settings → Timezone** o fuso `America/Sao_Paulo`, que já vem no JSON.
 5. Antes do envio, rode as Etapas 2 a 4 para a semana anterior, com `--limite-resumos 200`. Sem proposições no período, o fluxo termina sem enviar e-mail. Sem a Etapa 4, a seleção usa só as palavras-chave.
-6. Faça um envio de teste para o seu endereço antes de publicar o fluxo.
+6. Cadastre o seu e-mail pelo formulário e execute o envio manualmente antes de publicar.
+
+Depois de publicado, o formulário fica em [jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202](https://jhon-squad.app.n8n.cloud/form/662d66e9-8b22-4ff2-b21e-218626362202). O endereço com `form-test` só funciona enquanto o editor do n8n está aguardando um teste.
 
 ### Evidência de execução
 
-O teste de ponta a ponta consultou cinco proposições, gerou cinco resumos e entregou um único e-mail. Os prints estão acima e no [início desta página](#radar-legislativo). Eles são da primeira versão do boletim, anterior ao uso do tema e do impacto.
+Em 11/12/2026, o envio de teste selecionou cinco proposições, todas do tema Tributário e com impacto alto, e entregou o boletim ao inscrito cadastrado pelo formulário. O e-mail recebido está no [início desta página](#radar-legislativo), e o workflow, no print acima.
+
+Nessa execução, o nó do Gemini devolveu erro e o boletim usou os resumos da Etapa 4, como previsto. A credencial do Gemini foi trocada em seguida.
 
 ## Decisões e por quê
 
@@ -307,8 +325,8 @@ O teste de ponta a ponta consultou cinco proposições, gerou cinco resumos e en
 
 ## Pendências
 
-- [ ] Concluir embeddings, classificação e resumos da base.
-- [ ] Reimportar o workflow no n8n, testar o envio e atualizar os prints do boletim.
+- [ ] Concluir embeddings, classificação e resumos da base: faltam 830 ementas e 669 resumos.
+- [ ] Publicar o workflow no n8n, para o envio de segunda-feira e o link do formulário funcionarem.
 - [ ] Automatizar a ingestão, hoje manual.
 - [ ] Aplicar `sql/02_seguranca_somente_leitura.txt` no Supabase: as cinco tabelas principais estão sem a política de leitura.
 - [ ] Publicar aqui o link do banco em modo leitura e um print das tabelas.
@@ -323,8 +341,8 @@ radar_legislativo/
 │   └── normalise/                            # Parquet validado + rejeitados/
 ├── n8n/
 │   ├── boletim-legislativo.json              # workflow exportado
-│   ├── destaques_legislativos_da_semana.png  # e-mail recebido
-│   └── exec_boletim.png                      # execução bem-sucedida
+│   ├── exec_boletim.png                      # workflow: envio e formulário
+│   └── resultado_e-mail.png                  # e-mail recebido
 ├── sql/
 │   ├── 01_criar_tabelas.txt
 │   ├── 02_seguranca_somente_leitura.txt
