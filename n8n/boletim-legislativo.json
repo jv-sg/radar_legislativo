@@ -1,9 +1,9 @@
 {
-  "name": "My workflow",
+  "name": "Radar Legislativo · boletim semanal",
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const escapar = texto => String(texto)\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;');\n\nconst blocos = $input.all().map((item, indice) => {\n  const proposicao = $('Postgres').itemMatching(indice).json;\n  const { sigla_tipo, numero, ano } = proposicao;\n\n  const resumo = (item.json.content?.parts ?? [])\n    .filter(parte => !parte.thought && typeof parte.text === 'string')\n    .map(parte => parte.text)\n    .join(' ')\n    .trim();\n\n  if (!sigla_tipo || numero == null || ano == null || !resumo) {\n    throw new Error(`Faltou a identificação ou o resumo no item ${indice + 1}.`);\n  }\n\n  const titulo = `${sigla_tipo} ${numero}/${ano}`;\n\n  return `\n    <div style=\"border-top:1px solid #dbe3ed;padding:14px 0\">\n      <h2 style=\"margin:0 0 6px;color:#17365d\">${escapar(titulo)}</h2>\n      <p style=\"margin:0;line-height:1.5\">${escapar(resumo)}</p>\n    </div>`;\n});\n\nreturn [{\n  json: {\n    assunto: 'Bússola Pública | Boletim legislativo semanal',\n    corpo: `<h1>Destaques legislativos da semana</h1>${blocos.join('')}`,\n  },\n}];"
+        "jsCode": "const escapar = texto => String(texto)\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;');\n\nconst IMPACTO = {\n  alto: { rotulo: 'Impacto alto', cor: '#b42318' },\n  medio: { rotulo: 'Impacto médio', cor: '#b54708' },\n  baixo: { rotulo: 'Impacto baixo', cor: '#475467' },\n};\n\nconst blocos = $input.all().map((item, indice) => {\n  const p = $('Postgres').itemMatching(indice).json;\n  if (!p.sigla_tipo || p.numero == null || p.ano == null) {\n    throw new Error(`Faltou a identificação da proposição no item ${indice + 1}.`);\n  }\n\n  const textoGemini = (item.json.content?.parts ?? [])\n    .filter(parte => !parte.thought && typeof parte.text === 'string')\n    .map(parte => parte.text)\n    .join(' ')\n    .trim();\n  // Sem resposta do Gemini, usa o resumo da Etapa 4 ou, em último caso, a ementa.\n  const texto = textoGemini || p.resumo_executivo || p.ementa;\n\n  const titulo = `${p.sigla_tipo} ${p.numero}/${p.ano}`;\n  const link = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${p.id}`;\n  const impacto = IMPACTO[p.impacto_empresarial];\n  const etiquetas = [\n    p.tema_ia ? `<strong>${escapar(p.tema_ia)}</strong>` : '',\n    impacto ? `<span style=\"color:${impacto.cor}\">${impacto.rotulo}</span>` : '',\n  ].filter(Boolean).join(' · ');\n\n  return `\n    <div style=\"border-top:1px solid #dbe3ed;padding:14px 0\">\n      <h2 style=\"margin:0 0 6px\"><a href=\"${link}\" style=\"color:#17365d\">${escapar(titulo)}</a></h2>\n      ${etiquetas ? `<p style=\"margin:0 0 6px;font-size:13px\">${etiquetas}</p>` : ''}\n      <p style=\"margin:0;line-height:1.5\">${escapar(texto)}</p>\n    </div>`;\n});\n\nreturn [{\n  json: {\n    assunto: 'Bússola Pública | Boletim legislativo semanal',\n    corpo: `<h1>Destaques legislativos da semana</h1>${blocos.join('')}`,\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -48,7 +48,7 @@
         "messages": {
           "values": [
             {
-              "content": "=Resuma a ementa abaixo para um boletim legislativo, em português do Brasil.\n\nEscreva até duas frases, com no máximo 45 palavras no total. Comece pela mudança ou pelo fato principal. Diga quem é afetado se isso estiver claro na ementa.\n\nPreserve a situação descrita: um projeto propõe, um requerimento solicita e uma mensagem pode comunicar uma sanção já ocorrida. Use apenas informações presentes na ementa. Entregue somente o resumo, sem título, lista ou Markdown.Preserve os termos técnicos da ementa. Quando necessário, explique-os em linguagem simples, sem inventar termos nem afirmar que um projeto já virou lei.Se a medida ainda for um projeto, use ‘propõe’ ou ‘prevê’ para descrever seus efeitos\n\nEmenta:\n{{ $json.ementa }}"
+              "content": "=Escreva o texto de um destaque para um boletim legislativo lido por empresas, em português do Brasil.\n\nRegras:\n- Até duas frases, com no máximo 45 palavras no total.\n- Comece pela mudança principal. Diga quem é afetado, se isso estiver claro na ementa.\n- Use apenas informações da ementa. O resumo da análise serve de apoio: se divergir da ementa, vale a ementa.\n- A medida ainda é um projeto: use \"propõe\" ou \"prevê\" e nunca afirme que já virou lei.\n- Preserve os termos técnicos e, quando necessário, explique-os em linguagem simples.\n- Entregue somente o texto, sem título, lista ou Markdown.\n\nTipo: {{ $json.sigla_tipo }} {{ $json.numero }}/{{ $json.ano }}\nTema: {{ $json.tema_ia || 'não classificado' }}\nEmenta: {{ $json.ementa }}\nResumo da análise: {{ $json.resumo_executivo || 'não disponível' }}"
             }
           ]
         },
@@ -68,12 +68,16 @@
           "id": "HLqAvzzlDvbAa4cl",
           "name": "Google Gemini(PaLM) Api account"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH periodo AS (\n    SELECT DATE_TRUNC(\n        'week', CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'\n    )::date AS inicio_semana_atual\n),\ncandidatas AS (\n    SELECT\n        p.id,\n        p.sigla_tipo,\n        p.numero,\n        p.ano,\n        p.ementa,\n        p.data_apresentacao,\n        LOWER(BTRIM(p.ementa)) AS texto\n    FROM proposicoes AS p\n    CROSS JOIN periodo AS s\n    WHERE p.data_apresentacao >= s.inicio_semana_atual - 7\n      AND p.data_apresentacao < s.inicio_semana_atual\n      AND NULLIF(BTRIM(p.ementa), '') IS NOT NULL\n),\nranking AS (\n    SELECT *,\n           CASE\n               WHEN texto ~ 'voto de (louvor|aplauso|pesar)|homenagem|sessão solene' THEN 0\n               WHEN texto ~ '^(requer|solicita).*(retirada de tramitação|arquivamento)' THEN 0\n               ELSE\n                   CASE WHEN texto ~ 'sanção|convertid[oa] na lei' THEN 4 ELSE 0 END\n                 + CASE WHEN texto ~ '(altera|revoga|regulamenta|modifica).*(lei|código|constituição)'\n                        THEN 3 ELSE 0 END\n                 + CASE WHEN texto ~ 'tribut|impost|isenção fiscal|regulação|obrigatoriedade|orçament'\n                        THEN 2 ELSE 0 END\n                 + CASE WHEN sigla_tipo IN ('PEC', 'PLP', 'PL', 'MPV') THEN 1 ELSE 0 END\n           END AS pontuacao_relevancia\n    FROM candidatas\n)\nSELECT id, sigla_tipo, numero, ano, ementa, data_apresentacao, pontuacao_relevancia\nFROM ranking\nORDER BY pontuacao_relevancia DESC, data_apresentacao DESC, id DESC\nLIMIT 5;",
+        "query": "-- Cinco destaques da semana anterior (segunda a domingo), no horário de Brasília.\n-- A prioridade vem da camada de IA (Etapa 4): impacto empresarial e tema.\n-- As palavras-chave da ementa só desempatam ou cobrem o que a IA ainda não processou.\nWITH periodo AS (\n    SELECT DATE_TRUNC(\n        'week', CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo'\n    )::date AS inicio_semana_atual\n),\ncandidatas AS (\n    SELECT\n        p.id, p.sigla_tipo, p.numero, p.ano, p.ementa, p.data_apresentacao,\n        p.tema_ia, p.impacto_empresarial, p.resumo_executivo,\n        LOWER(BTRIM(p.ementa)) AS texto\n    FROM proposicoes AS p\n    CROSS JOIN periodo AS s\n    WHERE p.data_apresentacao >= s.inicio_semana_atual - 7\n      AND p.data_apresentacao < s.inicio_semana_atual\n      AND NULLIF(BTRIM(p.ementa), '') IS NOT NULL\n      -- Só tipos que criam ou alteram normas (os mesmos que recebem resumo na Etapa 4).\n      AND p.sigla_tipo IN ('PL', 'PLP', 'PEC', 'MPV', 'PLV', 'PDL', 'PLN', 'PRC')\n),\nranking AS (\n    SELECT *,\n           CASE impacto_empresarial\n               WHEN 'alto' THEN 6\n               WHEN 'medio' THEN 3\n               WHEN 'baixo' THEN 0\n               ELSE 1  -- ainda sem avaliação da IA\n           END\n         + CASE WHEN tema_ia IN (\n               'Tributário', 'Trabalho e Previdência', 'Tecnologia e Comunicações',\n               'Energia e Mineração', 'Economia, Indústria e Comércio'\n           ) THEN 2 ELSE 0 END\n         + CASE WHEN texto ~ 'tribut|impost|isenção fiscal|regulação|obrigatoriedade' THEN 1 ELSE 0 END\n         - CASE WHEN texto ~ 'homenagem|denomina |dia nacional|semana nacional|radiodifusão' THEN 3 ELSE 0 END\n           AS pontuacao_relevancia\n    FROM candidatas\n)\nSELECT id, sigla_tipo, numero, ano, ementa, data_apresentacao,\n       tema_ia, impacto_empresarial, resumo_executivo, pontuacao_relevancia\nFROM ranking\nORDER BY pontuacao_relevancia DESC, data_apresentacao DESC, id DESC\nLIMIT 5;",
         "options": {}
       },
       "type": "n8n-nodes-base.postgres",
@@ -165,7 +169,8 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timezone": "America/Sao_Paulo"
   },
   "versionId": "9fdc5dbb-742b-4c2d-ac0c-daa736338400",
   "meta": {
