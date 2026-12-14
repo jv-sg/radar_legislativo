@@ -323,13 +323,6 @@ Nessa execução, o nó do Gemini devolveu erro e o boletim usou os resumos da E
 - **Prompt versionado.** A coluna `ia_prompt_versao` permite refazer só os resumos gerados com um prompt antigo.
 - **Boletim semanal por e-mail.** Entre as opções do desafio, é a que substitui diretamente o relatório que a Bússola Pública vende.
 
-## Pendências
-
-- [ ] Concluir embeddings, classificação e resumos da base: faltam 830 ementas e 669 resumos.
-- [ ] Automatizar a ingestão, hoje manual.
-- [ ] Aplicar `sql/02_seguranca_somente_leitura.txt` no Supabase: as cinco tabelas principais estão sem a política de leitura.
-- [ ] Publicar aqui o link do banco em modo leitura e um print das tabelas.
-- [ ] Incluir a apresentação executiva (até 6 slides).
 
 ## Estrutura
 
